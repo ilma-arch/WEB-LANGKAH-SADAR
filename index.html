@@ -1,0 +1,909 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green-50: #EAF3DE;
+    --green-100: #C0DD97;
+    --green-200: #97C459;
+    --green-400: #639922;
+    --green-600: #3B6D11;
+    --green-800: #27500A;
+    --teal-50: #E1F5EE;
+    --teal-100: #9FE1CB;
+    --teal-400: #1D9E75;
+    --teal-600: #0F6E56;
+    --teal-800: #085041;
+    --amber-50: #FAEEDA;
+    --amber-400: #BA7517;
+    --gray-50: #F1EFE8;
+    --gray-100: #D3D1C7;
+    --gray-400: #888780;
+    --gray-600: #5F5E5A;
+    --primary: #27500A;
+    --primary-light: #639922;
+    --accent: #1D9E75;
+    --bg: #f8faf4;
+    --surface: #ffffff;
+    --text: #1a2312;
+    --text-muted: #5F5E5A;
+    --border: rgba(39,80,10,0.15);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: flex; flex-direction: column; }
+
+  /* ===== HEADER ===== */
+  .top-bar {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--green-200), var(--teal-400));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+
+  /* ===== PROGRESS STEPS ===== */
+  .progress-bar {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+  }
+  .step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    position: relative;
+  }
+  .step-circle {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 2px solid var(--gray-100);
+    background: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600;
+    color: var(--gray-400);
+    transition: all 0.3s;
+    z-index: 2;
+  }
+  .step.done .step-circle { background: var(--primary); border-color: var(--primary); color: white; }
+  .step.active .step-circle { background: var(--primary-light); border-color: var(--primary-light); color: white; }
+  .step-label { font-size: 10px; color: var(--gray-400); font-weight: 500; white-space: nowrap; }
+  .step.active .step-label, .step.done .step-label { color: var(--primary); }
+  .step-line {
+    width: 60px; height: 2px;
+    background: var(--gray-100);
+    margin: 0 4px;
+    margin-bottom: 16px;
+    transition: all 0.3s;
+  }
+  .step-line.done { background: var(--primary); }
+
+  /* ===== MAIN CONTENT ===== */
+  .main {
+    flex: 1;
+    padding: 2.5rem 1.5rem;
+    max-width: 680px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+  .page-subtitle {
+    color: var(--text-muted);
+    font-size: 15px;
+    margin-bottom: 2rem;
+    line-height: 1.6;
+  }
+
+  /* ===== CARD ===== */
+  .card {
+    background: white;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 1.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--primary-light);
+    margin-bottom: 1rem;
+  }
+
+  /* ===== FORMS ===== */
+  .form-group { margin-bottom: 1.25rem; }
+  .form-group:last-child { margin-bottom: 0; }
+  label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    background: white;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(99,153,34,0.1);
+  }
+  textarea { resize: vertical; min-height: 100px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  /* ===== BUTTONS ===== */
+  .btn-primary {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 14px 28px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s;
+    margin-top: 0.5rem;
+  }
+  .btn-primary:hover { background: var(--green-600); transform: translateY(-1px); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--primary);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 24px;
+    font-size: 15px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--primary-light); background: var(--green-50); }
+  .btn-row { display: flex; gap: 12px; margin-top: 1rem; }
+  .btn-row .btn-secondary { flex: 0 0 auto; }
+  .btn-row .btn-primary { flex: 1; margin-top: 0; }
+
+  /* ===== LOGIN PAGE ===== */
+  #page-login {
+    background: linear-gradient(160deg, var(--green-50) 0%, var(--teal-50) 100%);
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+  .login-box {
+    background: white;
+    border-radius: 24px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 420px;
+    border: 1px solid var(--border);
+  }
+  .login-logo {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .login-logo .logo-icon {
+    width: 56px; height: 56px;
+    margin: 0 auto 12px;
+    font-size: 28px;
+    border-radius: 16px;
+  }
+  .login-logo h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    color: var(--primary);
+  }
+  .login-logo p { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
+  .divider {
+    text-align: center;
+    color: var(--gray-400);
+    font-size: 13px;
+    margin: 1rem 0;
+    position: relative;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    position: absolute;
+    top: 50%; width: 42%; height: 1px;
+    background: var(--border);
+  }
+  .divider::before { left: 0; }
+  .divider::after { right: 0; }
+  .btn-google {
+    width: 100%;
+    padding: 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: white;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    font-size: 15px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+  }
+  .btn-google:hover { border-color: var(--primary-light); background: var(--green-50); }
+  .register-link {
+    text-align: center;
+    margin-top: 1.25rem;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+  .register-link a { color: var(--primary-light); font-weight: 600; cursor: pointer; text-decoration: none; }
+
+  /* ===== CHIPS / TAGS ===== */
+  .chip-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text-muted);
+    background: white;
+  }
+  .chip:hover { border-color: var(--primary-light); color: var(--primary); background: var(--green-50); }
+  .chip.selected { background: var(--primary); border-color: var(--primary); color: white; }
+
+  /* ===== RATING STARS ===== */
+  .stars { color: #f59e0b; font-size: 13px; }
+
+  /* ===== NUTRI CARD ===== */
+  .nutri-card {
+    background: white;
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: flex; gap: 1rem; align-items: flex-start;
+  }
+  .nutri-card:hover { border-color: var(--primary-light); box-shadow: 0 4px 16px rgba(39,80,10,0.08); transform: translateY(-2px); }
+  .nutri-card.selected { border: 2px solid var(--primary); background: var(--green-50); }
+  .nutri-avatar {
+    width: 64px; height: 64px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0;
+  }
+  .nutri-info { flex: 1; }
+  .nutri-name { font-weight: 600; font-size: 16px; margin-bottom: 3px; }
+  .nutri-spec { font-size: 13px; color: var(--teal-600); font-weight: 500; margin-bottom: 6px; }
+  .nutri-meta { display: flex; gap: 14px; font-size: 12px; color: var(--text-muted); }
+  .nutri-price {
+    font-weight: 700; font-size: 16px; color: var(--primary);
+    white-space: nowrap;
+    display: flex; flex-direction: column; align-items: flex-end;
+  }
+  .nutri-price small { font-size: 11px; color: var(--gray-400); font-weight: 400; }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 600;
+    background: var(--green-50); color: var(--green-600);
+    border: 1px solid var(--green-100);
+    margin-left: 8px;
+  }
+
+  /* ===== PAYMENT ===== */
+  .pay-option {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .pay-option:hover { border-color: var(--primary-light); }
+  .pay-option.selected { border-color: var(--primary); background: var(--green-50); }
+  .pay-radio {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid var(--gray-100);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all 0.2s;
+  }
+  .pay-option.selected .pay-radio { border-color: var(--primary); }
+  .pay-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--primary); opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .pay-option.selected .pay-dot { opacity: 1; }
+  .pay-label { font-weight: 500; font-size: 15px; }
+  .pay-sub { font-size: 12px; color: var(--text-muted); }
+  .pay-icon { font-size: 24px; }
+  .order-summary {
+    background: var(--green-50);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--green-100);
+  }
+  .order-row { display: flex; justify-content: space-between; font-size: 14px; padding: 4px 0; }
+  .order-row.total { border-top: 1px solid var(--green-100); margin-top: 6px; padding-top: 10px; font-weight: 700; font-size: 16px; color: var(--primary); }
+
+  /* ===== SUCCESS PAGE ===== */
+  #page-success {
+    background: linear-gradient(160deg, var(--green-50) 0%, var(--teal-50) 100%);
+    justify-content: center; align-items: center;
+    text-align: center;
+  }
+  .success-box {
+    background: white;
+    border-radius: 24px;
+    padding: 3rem 2.5rem;
+    max-width: 440px;
+    width: 100%;
+    border: 1px solid var(--border);
+  }
+  .success-icon {
+    width: 80px; height: 80px;
+    background: linear-gradient(135deg, var(--green-200), var(--teal-400));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    margin: 0 auto 1.5rem;
+  }
+  .success-box h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px; color: var(--primary);
+    margin-bottom: 8px;
+  }
+  .success-box p { color: var(--text-muted); line-height: 1.7; margin-bottom: 1.5rem; font-size: 15px; }
+  .nutri-summary {
+    background: var(--green-50);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--green-100);
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+    text-align: left;
+  }
+  .btn-wa {
+    background: #25d366;
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 16px 28px;
+    font-size: 17px;
+    font-weight: 700;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    width: 100%;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: all 0.2s;
+  }
+  .btn-wa:hover { background: #1da851; transform: translateY(-2px); }
+  .wa-note { font-size: 13px; color: var(--text-muted); margin-top: 10px; }
+
+  /* ===== KELUHAN CHIPS ===== */
+  .section-label { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 8px; display: block; }
+
+  /* Scroll container pages */
+  .scroll-page { overflow-y: auto; }
+
+  /* Gender selector */
+  .gender-row { display: flex; gap: 10px; }
+  .gender-opt {
+    flex: 1; padding: 10px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    text-align: center; cursor: pointer;
+    font-size: 14px; font-weight: 500;
+    transition: all 0.2s; color: var(--text-muted);
+  }
+  .gender-opt:hover { border-color: var(--primary-light); color: var(--primary); }
+  .gender-opt.selected { border-color: var(--primary); background: var(--green-50); color: var(--primary); }
+</style>
+</head>
+<body>
+
+<!-- ===== PAGE 1: LOGIN ===== -->
+<div id="page-login" class="page active">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="logo-icon">🌿</div>
+      <h1>LangkahSadar</h1>
+      <p>Konsultasi gizi lebih mudah & tepercaya</p>
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="login-email" placeholder="nama@email.com" value="sarah@email.com">
+    </div>
+    <div class="form-group">
+      <label>Kata Sandi</label>
+      <input type="password" id="login-pass" placeholder="Masukkan kata sandi" value="••••••••">
+    </div>
+    <div style="text-align:right; margin-bottom:1rem;">
+      <a style="font-size:13px; color:var(--primary-light); cursor:pointer;">Lupa kata sandi?</a>
+    </div>
+    <button class="btn-primary" onclick="goTo('page-data')">Masuk</button>
+    <div class="divider">atau</div>
+    <button class="btn-google" onclick="goTo('page-data')">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M5.266 9.765A7.077 7.077 0 0 1 12 4.909c1.69 0 3.218.6 4.418 1.582L19.91 3C17.782 1.145 15.055 0 12 0 7.27 0 3.198 2.698 1.24 6.65l4.026 3.115z"/><path fill="#34A853" d="M16.04 18.013c-1.09.703-2.474 1.078-4.04 1.078a7.077 7.077 0 0 1-6.723-4.823l-4.04 3.067A11.965 11.965 0 0 0 12 24c2.933 0 5.735-1.043 7.834-3l-3.793-2.987z"/><path fill="#4A90E2" d="M19.834 21c2.195-2.048 3.62-5.096 3.62-9 0-.71-.109-1.473-.272-2.182H12v4.637h6.436c-.317 1.559-1.17 2.766-2.395 3.558L19.834 21z"/><path fill="#FBBC05" d="M5.277 14.268A7.12 7.12 0 0 1 4.909 12c0-.782.125-1.533.357-2.235L1.24 6.65A11.934 11.934 0 0 0 0 12c0 1.92.445 3.73 1.237 5.335l4.04-3.067z"/></svg>
+      Masuk dengan Google
+    </button>
+    <div class="register-link">Belum punya akun? <a>Daftar sekarang</a></div>
+  </div>
+</div>
+
+<!-- ===== PAGE 2: DATA DIRI ===== -->
+<div id="page-data" class="page scroll-page">
+  <div class="top-bar">
+    <div class="logo"><div class="logo-icon">🌿</div>LangkahSadar</div>
+    <div style="font-size:13px; color:var(--text-muted);">Sarah W.</div>
+  </div>
+  <div class="progress-bar">
+    <div class="step active">
+      <div class="step-circle">1</div>
+      <div class="step-label">Data Diri</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step">
+      <div class="step-circle">2</div>
+      <div class="step-label">Keluhan</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step">
+      <div class="step-circle">3</div>
+      <div class="step-label">Pilih Ahli</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step">
+      <div class="step-circle">4</div>
+      <div class="step-label">Bayar</div>
+    </div>
+  </div>
+  <div class="main">
+    <h1 class="page-title">Data Diri</h1>
+    <p class="page-subtitle">Lengkapi profil kesehatan Anda agar ahli gizi dapat memberikan saran yang tepat.</p>
+
+    <div class="card">
+      <div class="card-title">Informasi Pribadi</div>
+      <div class="form-group">
+        <label>Nama Lengkap</label>
+        <input type="text" placeholder="Sarah Wulandari" value="Sarah Wulandari">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Tanggal Lahir</label>
+          <input type="date" value="1995-03-14">
+        </div>
+        <div class="form-group">
+          <label>No. WhatsApp</label>
+          <input type="tel" placeholder="08xx-xxxx-xxxx" value="0812-3456-7890">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Jenis Kelamin</label>
+        <div class="gender-row">
+          <div class="gender-opt selected" onclick="selectGender(this)">👩 Perempuan</div>
+          <div class="gender-opt" onclick="selectGender(this)">👨 Laki-laki</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Data Fisik</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Tinggi Badan (cm)</label>
+          <input type="number" placeholder="165" value="162">
+        </div>
+        <div class="form-group">
+          <label>Berat Badan (kg)</label>
+          <input type="number" placeholder="60" value="68">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Aktivitas Fisik Sehari-hari</label>
+        <select>
+          <option>Pilih tingkat aktivitas</option>
+          <option selected>Sedang (olahraga 1-3x seminggu)</option>
+          <option>Ringan (jarang olahraga)</option>
+          <option>Aktif (olahraga 4-6x seminggu)</option>
+          <option>Sangat Aktif (olahraga setiap hari)</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="goTo('page-keluhan')">Lanjutkan →</button>
+  </div>
+</div>
+
+<!-- ===== PAGE 3: KELUHAN ===== -->
+<div id="page-keluhan" class="page scroll-page">
+  <div class="top-bar">
+    <div class="logo"><div class="logo-icon">🌿</div>LangkahSadar</div>
+    <div style="font-size:13px; color:var(--text-muted);">Sarah W.</div>
+  </div>
+  <div class="progress-bar">
+    <div class="step done"><div class="step-circle">✓</div><div class="step-label">Data Diri</div></div>
+    <div class="step-line done"></div>
+    <div class="step active"><div class="step-circle">2</div><div class="step-label">Keluhan</div></div>
+    <div class="step-line"></div>
+    <div class="step"><div class="step-circle">3</div><div class="step-label">Pilih Ahli</div></div>
+    <div class="step-line"></div>
+    <div class="step"><div class="step-circle">4</div><div class="step-label">Bayar</div></div>
+  </div>
+  <div class="main">
+    <h1 class="page-title">Ceritakan Keluhan Anda</h1>
+    <p class="page-subtitle">Informasi ini akan membantu ahli gizi memahami kondisi dan kebutuhan Anda.</p>
+
+    <div class="card">
+      <div class="card-title">Keluhan Utama</div>
+      <div class="form-group">
+        <span class="section-label">Pilih keluhan yang sesuai (bisa lebih dari satu)</span>
+        <div class="chip-group" id="chips-keluhan">
+          <div class="chip selected" onclick="toggleChip(this)">Berat badan berlebih</div>
+          <div class="chip" onclick="toggleChip(this)">Sulit naik berat badan</div>
+          <div class="chip selected" onclick="toggleChip(this)">Pola makan tidak teratur</div>
+          <div class="chip" onclick="toggleChip(this)">Gizi anak/bayi</div>
+          <div class="chip" onclick="toggleChip(this)">Diet khusus penyakit</div>
+          <div class="chip" onclick="toggleChip(this)">Kekurangan nutrisi</div>
+          <div class="chip" onclick="toggleChip(this)">Kolesterol tinggi</div>
+          <div class="chip" onclick="toggleChip(this)">Diabetes</div>
+          <div class="chip" onclick="toggleChip(this)">Gizi ibu hamil</div>
+          <div class="chip" onclick="toggleChip(this)">Program atletik/olahraga</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Ceritakan lebih detail keluhan Anda</label>
+        <textarea placeholder="Contoh: Saya sudah mencoba berbagai diet tapi berat badan tidak turun. Saya sering merasa lapar dan sulit mengontrol porsi makan...">Sudah 3 bulan mencoba diet tapi berat badan malah naik. Saya sering makan larut malam dan sulit mengontrol porsi. Ingin mendapat panduan makan yang tepat dan terstruktur.</textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Riwayat Penyakit</div>
+      <div class="form-group">
+        <span class="section-label">Apakah Anda memiliki riwayat penyakit berikut?</span>
+        <div class="chip-group">
+          <div class="chip" onclick="toggleChip(this)">Diabetes Mellitus</div>
+          <div class="chip selected" onclick="toggleChip(this)">Hipertensi</div>
+          <div class="chip" onclick="toggleChip(this)">Kolesterol Tinggi</div>
+          <div class="chip" onclick="toggleChip(this)">Penyakit Jantung</div>
+          <div class="chip" onclick="toggleChip(this)">Asam Urat</div>
+          <div class="chip" onclick="toggleChip(this)">GERD/Maag</div>
+          <div class="chip" onclick="toggleChip(this)">Alergi Makanan</div>
+          <div class="chip" onclick="toggleChip(this)">Tidak Ada</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Obat yang sedang dikonsumsi (jika ada)</label>
+        <input type="text" placeholder="Contoh: Amlodipin 5mg, Metformin..." value="Amlodipin 5mg">
+      </div>
+      <div class="form-group">
+        <label>Alergi makanan</label>
+        <input type="text" placeholder="Contoh: kacang, seafood, susu..." value="Tidak ada">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Gaya Hidup</div>
+      <div class="form-group">
+        <label>Pola makan saat ini</label>
+        <select>
+          <option>Pilih pola makan</option>
+          <option selected>Makan segala (omnivora)</option>
+          <option>Vegetarian</option>
+          <option>Vegan</option>
+          <option>Halal ketat</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Jadwal makan biasanya</label>
+        <div class="chip-group">
+          <div class="chip selected" onclick="toggleChip(this)">Sarapan sering skip</div>
+          <div class="chip" onclick="toggleChip(this)">Makan 3x teratur</div>
+          <div class="chip selected" onclick="toggleChip(this)">Sering makan malam larut</div>
+          <div class="chip" onclick="toggleChip(this)">Sering ngemil</div>
+          <div class="chip" onclick="toggleChip(this)">Makan 1-2x sehari</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goTo('page-data')">← Kembali</button>
+      <button class="btn-primary" onclick="goTo('page-pilih')">Lanjutkan →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE 4: PILIH AHLI GIZI ===== -->
+<div id="page-pilih" class="page scroll-page">
+  <div class="top-bar">
+    <div class="logo"><div class="logo-icon">🌿</div>LangkahSadar</div>
+    <div style="font-size:13px; color:var(--text-muted);">Sarah W.</div>
+  </div>
+  <div class="progress-bar">
+    <div class="step done"><div class="step-circle">✓</div><div class="step-label">Data Diri</div></div>
+    <div class="step-line done"></div>
+    <div class="step done"><div class="step-circle">✓</div><div class="step-label">Keluhan</div></div>
+    <div class="step-line done"></div>
+    <div class="step active"><div class="step-circle">3</div><div class="step-label">Pilih Ahli</div></div>
+    <div class="step-line"></div>
+    <div class="step"><div class="step-circle">4</div><div class="step-label">Bayar</div></div>
+  </div>
+  <div class="main">
+    <h1 class="page-title">Pilih Ahli Gizi</h1>
+    <p class="page-subtitle">Kami rekomendasikan ahli gizi sesuai keluhan Anda. Pilih yang paling cocok.</p>
+
+    <div style="background:var(--teal-50); border:1px solid var(--teal-100); border-radius:var(--radius-sm); padding:12px 16px; margin-bottom:1.5rem; font-size:14px; color:var(--teal-800);">
+      🎯 <strong>Rekomendasi</strong> berdasarkan keluhan: berat badan & pola makan tidak teratur
+    </div>
+
+    <div class="nutri-card selected" onclick="selectNutri(this, 'dr-anisa')" id="nutri-dr-anisa">
+      <div class="nutri-avatar" style="background:var(--green-50);">👩‍⚕️</div>
+      <div class="nutri-info">
+        <div class="nutri-name">Dr. Anisa Permata, S.Gz, M.Gizi <span class="badge">⭐ Top Pilihan</span></div>
+        <div class="nutri-spec">Spesialis Manajemen Berat Badan & Nutrisi Klinis</div>
+        <div class="stars">★★★★★ <span style="color:var(--text-muted); font-size:12px;">4.9 (127 ulasan)</span></div>
+        <div class="nutri-meta">
+          <span>🏥 RS Cipto, Jakarta</span>
+          <span>💬 Online & Offline</span>
+          <span>⏱ Respon &lt;5 mnt</span>
+        </div>
+      </div>
+      <div class="nutri-price">Rp 150rb<small>/sesi</small></div>
+    </div>
+
+    <div class="nutri-card" onclick="selectNutri(this, 'dr-budi')" id="nutri-dr-budi">
+      <div class="nutri-avatar" style="background:var(--teal-50);">👨‍⚕️</div>
+      <div class="nutri-info">
+        <div class="nutri-name">Dr. Budi Santoso, S.Gz</div>
+        <div class="nutri-spec">Nutrisi Olahraga & Diet Terapeutik</div>
+        <div class="stars">★★★★☆ <span style="color:var(--text-muted); font-size:12px;">4.7 (89 ulasan)</span></div>
+        <div class="nutri-meta">
+          <span>🏥 Klinik Sehat, Depok</span>
+          <span>💬 Online</span>
+          <span>⏱ Respon &lt;10 mnt</span>
+        </div>
+      </div>
+      <div class="nutri-price">Rp 120rb<small>/sesi</small></div>
+    </div>
+
+    <div class="nutri-card" onclick="selectNutri(this, 'dr-rini')" id="nutri-dr-rini">
+      <div class="nutri-avatar" style="background:var(--amber-50);">👩‍⚕️</div>
+      <div class="nutri-info">
+        <div class="nutri-name">Dr. Rini Kusuma, S.Gz, RD</div>
+        <div class="nutri-spec">Dietisien Penyakit Kronis & Hipertensi</div>
+        <div class="stars">★★★★★ <span style="color:var(--text-muted); font-size:12px;">4.8 (203 ulasan)</span></div>
+        <div class="nutri-meta">
+          <span>🏥 RSCM, Jakarta</span>
+          <span>💬 Online & Offline</span>
+          <span>⏱ Respon &lt;15 mnt</span>
+        </div>
+      </div>
+      <div class="nutri-price">Rp 175rb<small>/sesi</small></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goTo('page-keluhan')">← Kembali</button>
+      <button class="btn-primary" onclick="goTo('page-bayar')">Lanjutkan →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE 5: PEMBAYARAN ===== -->
+<div id="page-bayar" class="page scroll-page">
+  <div class="top-bar">
+    <div class="logo"><div class="logo-icon">🌿</div>LangkahSadar</div>
+    <div style="font-size:13px; color:var(--text-muted);">Sarah W.</div>
+  </div>
+  <div class="progress-bar">
+    <div class="step done"><div class="step-circle">✓</div><div class="step-label">Data Diri</div></div>
+    <div class="step-line done"></div>
+    <div class="step done"><div class="step-circle">✓</div><div class="step-label">Keluhan</div></div>
+    <div class="step-line done"></div>
+    <div class="step done"><div class="step-circle">✓</div><div class="step-label">Pilih Ahli</div></div>
+    <div class="step-line done"></div>
+    <div class="step active"><div class="step-circle">4</div><div class="step-label">Bayar</div></div>
+  </div>
+  <div class="main">
+    <h1 class="page-title">Pembayaran</h1>
+    <p class="page-subtitle">Selesaikan pembayaran untuk terhubung dengan ahli gizi pilihan Anda.</p>
+
+    <div class="card">
+      <div class="card-title">Ringkasan Pesanan</div>
+      <div class="nutri-summary">
+        <div style="font-size:32px;">👩‍⚕️</div>
+        <div>
+          <div style="font-weight:600; font-size:15px;" id="pay-nutri-name">Dr. Anisa Permata, S.Gz</div>
+          <div style="font-size:13px; color:var(--teal-600);">Spesialis Manajemen Berat Badan</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">Konsultasi Online · 60 menit</div>
+        </div>
+      </div>
+      <div class="order-summary">
+        <div class="order-row"><span>Biaya konsultasi</span><span>Rp 150.000</span></div>
+        <div class="order-row"><span>Biaya platform</span><span>Rp 5.000</span></div>
+        <div class="order-row"><span style="color:var(--green-400);">Diskon member baru</span><span style="color:var(--green-400);">- Rp 25.000</span></div>
+        <div class="order-row total"><span>Total</span><span>Rp 130.000</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Metode Pembayaran</div>
+      <div class="pay-option selected" onclick="selectPay(this)">
+        <div class="pay-radio"><div class="pay-dot"></div></div>
+        <div class="pay-icon">🏦</div>
+        <div>
+          <div class="pay-label">Transfer Bank</div>
+          <div class="pay-sub">BCA, BNI, BRI, Mandiri</div>
+        </div>
+      </div>
+      <div class="pay-option" onclick="selectPay(this)">
+        <div class="pay-radio"><div class="pay-dot"></div></div>
+        <div class="pay-icon">💚</div>
+        <div>
+          <div class="pay-label">GoPay / OVO / Dana</div>
+          <div class="pay-sub">E-wallet populer Indonesia</div>
+        </div>
+      </div>
+      <div class="pay-option" onclick="selectPay(this)">
+        <div class="pay-radio"><div class="pay-dot"></div></div>
+        <div class="pay-icon">💳</div>
+        <div>
+          <div class="pay-label">Kartu Kredit / Debit</div>
+          <div class="pay-sub">Visa, Mastercard</div>
+        </div>
+      </div>
+      <div class="pay-option" onclick="selectPay(this)">
+        <div class="pay-radio"><div class="pay-dot"></div></div>
+        <div class="pay-icon">🏪</div>
+        <div>
+          <div class="pay-label">Minimarket</div>
+          <div class="pay-sub">Indomaret, Alfamart</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--green-50); border:1px solid var(--green-100); border-radius:var(--radius-sm); padding:12px 16px; font-size:13px; color:var(--green-600); margin-bottom:1.25rem;">
+      🔒 Pembayaran Anda dilindungi enkripsi SSL 256-bit. Aman & terpercaya.
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goTo('page-pilih')">← Kembali</button>
+      <button class="btn-primary" onclick="goTo('page-success')">Bayar Sekarang 🔒</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE 6: SUCCESS / WA ===== -->
+<div id="page-success" class="page">
+  <div style="flex:1; display:flex; align-items:center; justify-content:center; padding:2rem; background:linear-gradient(160deg,var(--green-50),var(--teal-50)); min-height:100vh;">
+    <div class="success-box">
+      <div class="success-icon">✅</div>
+      <h2>Pembayaran Berhasil!</h2>
+      <p>Selamat! Konsultasi Anda telah dikonfirmasi. Ahli gizi Anda siap membantu. Silakan hubungi melalui WhatsApp untuk memulai sesi konsultasi.</p>
+      <div class="nutri-summary">
+        <div style="font-size:40px;">👩‍⚕️</div>
+        <div>
+          <div style="font-weight:700; font-size:16px;">Dr. Anisa Permata, S.Gz</div>
+          <div style="font-size:13px; color:var(--teal-600); margin:3px 0;">Spesialis Manajemen Berat Badan</div>
+          <div style="font-size:13px; color:var(--text-muted);">📱 +62 812-9999-0001</div>
+          <div style="margin-top:6px;">
+            <span style="background:var(--green-50); color:var(--green-600); font-size:11px; padding:3px 10px; border-radius:999px; border:1px solid var(--green-100); font-weight:600;">✓ Terverifikasi LangkahSadar</span>
+          </div>
+        </div>
+      </div>
+      <button class="btn-wa" onclick="openWA()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Hubungi via WhatsApp
+      </button>
+      <div class="wa-note">Nomor WA sudah terverifikasi oleh LangkahSadar</div>
+      <div style="margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid var(--border);">
+        <button class="btn-secondary" style="width:100%;" onclick="goTo('page-login')">← Kembali ke Beranda</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function goTo(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById(pageId);
+  target.classList.add('active');
+  target.scrollTop = 0;
+  window.scrollTo(0, 0);
+}
+
+function toggleChip(el) {
+  el.classList.toggle('selected');
+}
+
+function selectGender(el) {
+  el.parentElement.querySelectorAll('.gender-opt').forEach(g => g.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+let selectedNutri = 'dr-anisa';
+function selectNutri(el, id) {
+  document.querySelectorAll('.nutri-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedNutri = id;
+  const names = {
+    'dr-anisa': 'Dr. Anisa Permata, S.Gz',
+    'dr-budi': 'Dr. Budi Santoso, S.Gz',
+    'dr-rini': 'Dr. Rini Kusuma, S.Gz, RD'
+  };
+  document.getElementById('pay-nutri-name').textContent = names[id] || names['dr-anisa'];
+}
+
+function selectPay(el) {
+  document.querySelectorAll('.pay-option').forEach(p => p.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function openWA() {
+  const waNumbers = {
+    'dr-anisa': '6281299990001',
+    'dr-budi': '6281299990002',
+    'dr-rini': '6281299990003'
+  };
+  const num = waNumbers[selectedNutri] || waNumbers['dr-anisa'];
+  const msg = encodeURIComponent('Halo Dr., saya Sarah Wulandari. Saya baru saja melakukan konsultasi gizi melalui LangkahSadar. Saya memiliki keluhan berat badan dan pola makan tidak teratur. Apakah kita bisa mulai sesi konsultasinya?');
+  window.open('https://wa.me/' + num + '?text=' + msg, '_blank');
+}
+</script>
+
+</body>
+</html>
